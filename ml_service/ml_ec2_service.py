@@ -201,14 +201,18 @@ def health_check():
 # =============================================================================
 # Startup
 # =============================================================================
+# Load models at import time so gunicorn (Render) also gets them
+load_models()
+
 if __name__ == '__main__':
     print("=" * 60)
     print("  🧠 ML BACKEND — Random Forest IDS")
     print("=" * 60)
 
-    if load_models():
-        print("\n🚀 Starting ML backend on http://localhost:8080")
-        app.run(host='0.0.0.0', port=8080, debug=False)
+    if rf_model is not None:
+        port = int(os.environ.get("PORT", 8080))
+        print(f"\n🚀 Starting ML backend on http://localhost:{port}")
+        app.run(host='0.0.0.0', port=port, debug=False)
     else:
         print("\n❌ Failed to load models. Run train_rf_model.py first!")
         print("   cd ml_service && python train_rf_model.py")
