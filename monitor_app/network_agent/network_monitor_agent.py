@@ -247,7 +247,7 @@ class NetworkMonitor:
         # Ports to exclude (ML backend, dashboard, agent traffic)
         ml_port = int(base_url.split(':')[-1]) if ':' in base_url.rsplit('/', 1)[-1] else 8080
         dash_port = int(self.dashboard_url.split(':')[-1]) if ':' in self.dashboard_url.rsplit('/', 1)[-1] else 3000
-        self.excluded_ports = {ml_port, dash_port}  # Don't capture own infrastructure traffic
+        self.excluded_ports = {ml_port, dash_port, 443}  # Don't capture own infrastructure traffic
         
         # Flow processing settings
         self.flow_timeout = config.get('flow_timeout', 5.0) 
@@ -1177,8 +1177,8 @@ def main():
     # Configuration
     config = {
         'interface': None,  # Auto-detect (will find loopback adapter for localhost)
-        'base_url': 'http://localhost:8080',
-        'dashboard_url': 'http://localhost:3000',
+        'base_url': os.getenv('ML_BACKEND_URL', 'http://localhost:8080'),
+        'dashboard_url': os.getenv('DASHBOARD_URL', 'http://localhost:3000'),
         'target_port': 5000,  # Port of the target website to monitor
         'mode': 'predict',  # 'train' or 'predict'
         'flow_timeout': 5.0,  # Standard 5 second flows
